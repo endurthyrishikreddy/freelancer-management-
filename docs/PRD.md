@@ -41,7 +41,14 @@ Each decision MUST include: reason, estimated_days, timeline_impact_days, option
 
 ## Notifications
 Email (Resend) on: new request (to team), decision published (to client), new comment (to the other side).
-Weekly 20 minute call is only for unresolved items. Not part of the app.
+Meeting requests (to the team; "URGENT:" when urgent), times offered, meeting confirmed or changed, meeting notes added.
+
+## Meetings
+The client can ask for a meeting (topic, mornings/afternoons/any time, optional link to a request, optional
+"urgent"). The team offers up to 3 times plus a join link; the client picks one, asks for other times, reschedules
+or cancels. Urgent requests go to the top of the team board and promise times within 24 hours. After the meeting
+the team writes "What we agreed", which the client can read. Spec: docs/superpowers/specs/2026-12-22-meeting-requests-design.md.
+A regular weekly call, if any, stays outside the app.
 
 ## Out of scope for v1
 Payments, invoices, multi-project clients, file versioning, WhatsApp (add later), native apps.

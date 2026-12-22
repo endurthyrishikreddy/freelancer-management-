@@ -145,3 +145,110 @@ export async function notifyNewComment(input: {
     console.error("notifyNewComment failed");
   }
 }
+
+// ---------- Meetings ----------
+
+type MeetingRef = { meetingId: string; projectId: string; topic: string };
+
+async function emailTeamAboutMeeting(meetingId: string, subject: string, lines: string[]) {
+  const to = await emailsForUsers(await teamUserIds());
+  await sendEmail(to, subject, lines, appUrl(`/dashboard/meetings/${meetingId}`));
+}
+
+async function emailClientAboutMeeting(
+  clientId: string,
+  ref: MeetingRef,
+  subject: string,
+  lines: string[],
+) {
+  const to = await emailsForUsers([clientId]);
+  await sendEmail(to, subject, lines, appUrl(`/project/${ref.projectId}/meetings/${ref.meetingId}`));
+}
+
+export async function notifyTeamMeetingRequested(input: MeetingRef & {
+  projectName: string;
+  urgent: boolean;
+}) {
+  try {
+    await emailTeamAboutMeeting(
+      input.meetingId,
+      `${input.urgent ? "URGENT: " : ""}Meeting request on ${input.projectName}`,
+      [
+        `The client on ${input.projectName} would like to meet${input.urgent ? " urgently" : ""}:`,
+        `"${input.topic}"`,
+        input.urgent
+          ? "They were promised times within 24 hours. Open it to offer up to 3 times."
+          : "Open it to offer up to 3 times.",
+      ],
+    );
+  } catch {
+    console.error("notifyTeamMeetingRequested failed");
+  }
+}
+
+export async function notifyTeamMeetingConfirmed(input: MeetingRef) {
+  try {
+    await emailTeamAboutMeeting(input.meetingId, `Meeting confirmed: ${input.topic}`, [
+      `The client picked a time for "${input.topic}".`,
+      "Open it to see the time and add it to your calendar.",
+    ]);
+  } catch {
+    console.error("notifyTeamMeetingConfirmed failed");
+  }
+}
+
+export async function notifyTeamMeetingChanged(input: MeetingRef & {
+  action: "none_work" | "reschedule" | "cancel";
+  note: string;
+}) {
+  const what = {
+    none_work: "None of the offered times work for the client",
+    reschedule: "The client asked to reschedule",
+    cancel: "The client cancelled the meeting",
+  }[input.action];
+  try {
+    await emailTeamAboutMeeting(input.meetingId, `${what}: ${input.topic}`, [
+      `${what} "${input.topic}".`,
+      `Their note: "${input.note}"`,
+      input.action === "cancel" ? "No action needed." : "Open it to offer new times.",
+    ]);
+  } catch {
+    console.error("notifyTeamMeetingChanged failed");
+  }
+}
+
+export async function notifyClientTimesOffered(input: MeetingRef & { clientId: string }) {
+  try {
+    await emailClientAboutMeeting(input.clientId, input, `Pick a meeting time: ${input.topic}`, [
+      `Your team offered some times to talk about "${input.topic}".`,
+      "Open it and pick the one that suits you best.",
+    ]);
+  } catch {
+    console.error("notifyClientTimesOffered failed");
+  }
+}
+
+export async function notifyClientMeetingCancelled(input: MeetingRef & {
+  clientId: string;
+  reason: string;
+}) {
+  try {
+    await emailClientAboutMeeting(input.clientId, input, `Meeting cancelled: ${input.topic}`, [
+      `Your team cancelled the meeting about "${input.topic}".`,
+      `Reason: "${input.reason}"`,
+    ]);
+  } catch {
+    console.error("notifyClientMeetingCancelled failed");
+  }
+}
+
+export async function notifyClientMeetingNotes(input: MeetingRef & { clientId: string }) {
+  try {
+    await emailClientAboutMeeting(input.clientId, input, `Meeting notes: ${input.topic}`, [
+      `Your team wrote down what was agreed in the meeting about "${input.topic}".`,
+      "Open it to read the summary.",
+    ]);
+  } catch {
+    console.error("notifyClientMeetingNotes failed");
+  }
+}

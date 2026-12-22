@@ -10,7 +10,7 @@ export type RealtimeEvent<T> = {
 };
 
 type Options<T> = {
-  table: "change_requests" | "comments" | "change_log" | "milestones";
+  table: "change_requests" | "comments" | "change_log" | "milestones" | "meeting_requests";
   /** postgres_changes filter, e.g. `project_id=eq.<uuid>`. RLS still applies on top. */
   filter?: string;
   onChange: (event: RealtimeEvent<T>) => void;
@@ -43,30 +43,43 @@ export function useRealtimeTable<T>({
 
     const supabase = createClient();
     let subscribedBefore = false;
+    let cancelled = false;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
     const channelName = `${table}:${filter ?? "all"}:${Math.random().toString(36).slice(2)}`;
 
-    const channel = supabase
-      .channel(channelName)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table, ...(filter ? { filter } : {}) },
-        (payload) => {
-          onChangeRef.current({
-            eventType: payload.eventType,
-            new: payload.new as T,
-            old: payload.old as Partial<T>,
-          });
-        },
-      )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          if (subscribedBefore) onReconnectRef.current?.();
-          subscribedBefore = true;
-        }
-      });
+    // The browser client loads the session from cookies lazily. Hand the user's JWT to
+    // Realtime *before* joining, otherwise the channel joins as anon and RLS silently
+    // drops every event.
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (cancelled) return;
+      await supabase.realtime.setAuth(data.session?.access_token ?? null);
+      if (cancelled) return;
+
+      channel = supabase
+        .channel(channelName)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table, ...(filter ? { filter } : {}) },
+          (payload) => {
+            onChangeRef.current({
+              eventType: payload.eventType,
+              new: payload.new as T,
+              old: payload.old as Partial<T>,
+            });
+          },
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            if (subscribedBefore) onReconnectRef.current?.();
+            subscribedBefore = true;
+          }
+        });
+    })();
 
     return () => {
-      void supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [table, filter, enabled]);
 }

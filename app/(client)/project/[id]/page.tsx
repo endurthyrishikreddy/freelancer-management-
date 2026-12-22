@@ -8,6 +8,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { getSessionUser } from "@/lib/auth";
 import { formatPlainDate } from "@/lib/format";
 import { MilestoneTimeline } from "@/components/MilestoneTimeline";
+import { MeetingSummaryCard } from "@/components/meetings/MeetingSummaryCard";
+import { MeetingsLiveRefresher } from "@/components/meetings/MeetingsLiveRefresher";
+import { pickHighlightMeeting } from "@/lib/meetings";
 
 export default async function ClientProjectPage({
   params,
@@ -21,7 +24,7 @@ export default async function ClientProjectPage({
     redirect("/login");
   }
 
-  const [{ data: project }, { data: milestones }, { data: requests }] = await Promise.all([
+  const [{ data: project }, { data: milestones }, { data: requests }, { data: meetings }] = await Promise.all([
     supabase
       .from("projects")
       .select("id, name, description, start_date, target_date")
@@ -39,6 +42,14 @@ export default async function ClientProjectPage({
       .eq("project_id", id)
       .order("created_at", { ascending: false })
       .limit(20),
+    supabase
+      .from("meeting_requests")
+      .select(
+        "id, topic, status, urgent, respond_by, created_at, slot:meeting_slots!meeting_requests_confirmed_slot_id_fkey(start_at)",
+      )
+      .eq("project_id", id)
+      .in("status", ["requested", "times_offered", "confirmed"])
+      .order("created_at", { ascending: false }),
   ]);
 
   if (!project) {
@@ -49,6 +60,11 @@ export default async function ClientProjectPage({
   const workingNow = allMilestones.filter((m) => m.status === "in_progress");
   const doneCount = allMilestones.filter((m) => m.status === "done").length;
   const upNextCount = allMilestones.filter((m) => m.status === "todo").length;
+
+  const highlight = pickHighlightMeeting(
+    (meetings ?? []).map((m) => ({ ...m, confirmed_start: m.slot?.start_at ?? null })),
+    new Date(),
+  );
 
   const totalSteps = allMilestones.length;
   const progressPercent = totalSteps > 0 ? Math.round((doneCount / totalSteps) * 100) : 0;
@@ -148,6 +164,8 @@ export default async function ClientProjectPage({
         )}
       </section>
 
+      <MeetingSummaryCard projectId={id} meeting={highlight} />
+
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-heading text-2xl font-medium">Your requests</h2>
@@ -170,6 +188,7 @@ export default async function ClientProjectPage({
 
       <MilestoneTimeline milestones={allMilestones} />
       <ProjectLiveRefresher projectId={id} />
+      <MeetingsLiveRefresher audience="client" filter={`project_id=eq.${id}`} />
     </div>
   );
 }

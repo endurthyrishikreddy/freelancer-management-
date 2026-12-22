@@ -13,7 +13,7 @@ Postgres + RLS, Storage, Realtime), zod, Gemini or Claude for AI, Resend for ema
 
 1. `npm install`
 2. Create a Supabase project (or run `npx supabase start` locally).
-3. Apply the migrations in order (`supabase/migrations/0001_init.sql`, then `0002_guard_request_fields.sql`):
+3. Apply the migrations in order (`supabase/migrations/0001_init.sql`, `0002_guard_request_fields.sql`, then `0003_meetings.sql`):
    - hosted: `npx supabase link` then `npx supabase db push`, or paste each file into the SQL editor
    - local: `npx supabase db reset` (also runs `supabase/seed.sql`)
 4. Copy `.env.example` to `.env.local` and fill it in (see below).
