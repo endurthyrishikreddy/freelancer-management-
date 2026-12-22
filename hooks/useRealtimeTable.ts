@@ -10,7 +10,7 @@ export type RealtimeEvent<T> = {
 };
 
 type Options<T> = {
-  table: "change_requests" | "comments" | "change_log" | "milestones";
+  table: "change_requests" | "comments" | "change_log" | "milestones" | "meeting_requests";
   /** postgres_changes filter, e.g. `project_id=eq.<uuid>`. RLS still applies on top. */
   filter?: string;
   onChange: (event: RealtimeEvent<T>) => void;
