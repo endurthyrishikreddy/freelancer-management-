@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { getCurrentUserAndProfile } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { readStringArray } from "@/lib/ai/schemas";
 import { signedUrlsFor } from "@/lib/storage";
 import { BackLink } from "@/components/BackLink";
@@ -25,7 +25,7 @@ export default async function ClientRequestPage({
   params: Promise<{ id: string; requestId: string }>;
 }) {
   const { id, requestId } = await params;
-  const { supabase, user } = await getCurrentUserAndProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login");
 
   const [{ data: request }, { data: project }, { data: attachments }, { data: comments }] =
@@ -56,7 +56,7 @@ export default async function ClientRequestPage({
   if (request.status === "draft") {
     const fallbackText = [request.original_text, request.transcript].filter(Boolean).join("\n\n");
     return (
-      <div className="space-y-6">
+      <div className="stagger space-y-6">
         <BackLink href={`/project/${id}`}>Back to my project</BackLink>
         <ConfirmRequestForm
           projectId={id}

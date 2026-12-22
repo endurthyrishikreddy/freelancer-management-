@@ -1,17 +1,18 @@
-import { Badge } from "@/components/ui/badge";
+import { cn } from "cn";
 import {
   REQUEST_STATUS_LABELS,
   TEAM_REQUEST_STATUS_LABELS,
   type RequestStatus,
 } from "@/lib/format";
 
-const STATUS_CLASSES: Record<RequestStatus, string> = {
-  draft: "bg-muted text-muted-foreground",
-  submitted: "bg-amber-100 text-amber-900",
-  in_review: "bg-blue-100 text-blue-900",
-  decided: "bg-violet-100 text-violet-900",
-  accepted: "bg-emerald-100 text-emerald-900",
-  withdrawn: "bg-muted text-muted-foreground line-through",
+// One colour per stage, all from the same earthy family (see globals.css).
+const STATUS_STYLES: Record<RequestStatus, { chip: string; dot: string }> = {
+  draft: { chip: "bg-muted text-muted-foreground", dot: "bg-muted-foreground/60" },
+  submitted: { chip: "bg-saffron-soft text-saffron", dot: "bg-saffron" },
+  in_review: { chip: "bg-tide-soft text-tide", dot: "bg-tide animate-shimmer" },
+  decided: { chip: "bg-clay-soft text-accent-foreground", dot: "bg-clay" },
+  accepted: { chip: "bg-moss-soft text-moss", dot: "bg-moss" },
+  withdrawn: { chip: "bg-muted text-muted-foreground line-through", dot: "bg-muted-foreground/40" },
 };
 
 export function RequestStatusBadge({
@@ -23,9 +24,16 @@ export function RequestStatusBadge({
 }) {
   const label =
     audience === "team" ? TEAM_REQUEST_STATUS_LABELS[status] : REQUEST_STATUS_LABELS[status];
+  const style = STATUS_STYLES[status];
   return (
-    <Badge variant="secondary" className={`h-auto whitespace-normal py-1 text-sm ${STATUS_CLASSES[status]}`}>
+    <span
+      className={cn(
+        "inline-flex w-fit shrink-0 items-center gap-2 rounded-full px-3 py-1 text-[0.8rem] font-semibold",
+        style.chip,
+      )}
+    >
+      <span aria-hidden="true" className={cn("size-1.5 rounded-full", style.dot)} />
       {label}
-    </Badge>
+    </span>
   );
 }

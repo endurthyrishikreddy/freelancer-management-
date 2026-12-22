@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { getCurrentUserAndProfile } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { BackLink } from "@/components/BackLink";
 import { NewRequestForm } from "@/components/client/NewRequestForm";
 
@@ -9,7 +9,7 @@ export default async function NewRequestPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { supabase, user } = await getCurrentUserAndProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login");
 
   const { data: project } = await supabase
@@ -20,10 +20,10 @@ export default async function NewRequestPage({
   if (!project) notFound();
 
   return (
-    <div className="space-y-6">
+    <div className="stagger space-y-6">
       <BackLink href={`/project/${id}`}>Back to my project</BackLink>
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Request a change</h1>
+        <h1 className="display-title text-4xl">Request a change</h1>
         <p className="text-base text-muted-foreground">
           Say it in your own words. We&apos;ll turn it into a clear request and show it to you before
           anything is sent.

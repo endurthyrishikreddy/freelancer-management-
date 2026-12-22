@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Plus } from "lucide-react";
-import { getCurrentUserAndProfile } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { REQUEST_ROW_COLUMNS } from "@/lib/requests";
 import { BackLink } from "@/components/BackLink";
 import { LiveRequestList } from "@/components/LiveRequestList";
@@ -13,7 +13,7 @@ export default async function ClientRequestsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { supabase, user } = await getCurrentUserAndProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login");
 
   const [{ data: project }, { data: requests }] = await Promise.all([
@@ -27,10 +27,10 @@ export default async function ClientRequestsPage({
   if (!project) notFound();
 
   return (
-    <div className="space-y-6">
+    <div className="stagger space-y-6">
       <BackLink href={`/project/${id}`}>Back to my project</BackLink>
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Your requests</h1>
+        <h1 className="display-title text-4xl">Your requests</h1>
         <p className="text-base text-muted-foreground">
           Everything you have asked for on {project.name}, newest first.
         </p>

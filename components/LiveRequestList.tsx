@@ -82,30 +82,30 @@ export function LiveRequestList({
 
   if (visible.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed bg-muted/30 p-6 text-center text-base text-muted-foreground">
+      <p className="rounded-2xl border border-dashed border-input bg-card/60 p-8 text-center text-base text-muted-foreground">
         {emptyText}
       </p>
     );
   }
 
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-2.5">
       {visible.map((r) => (
         <li key={r.id}>
           <Link
             href={`/project/${projectId}/requests/${r.id}`}
-            className={`flex min-h-16 items-center gap-3 rounded-xl border p-4 transition-colors hover:bg-muted/40 ${
-              r.status === "decided" ? "border-violet-300 bg-violet-50/50" : "bg-card"
+            className={`group flex min-h-16 items-center gap-3 rounded-2xl border p-4 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-input hover:shadow-[0_10px_24px_-14px_oklch(0.3_0.03_60/0.35)] active:translate-y-0 ${
+              r.status === "decided" ? "border-clay/35 bg-clay-soft/60" : "border-border/80 bg-card"
             }`}
           >
             <div className="min-w-0 flex-1 space-y-1.5">
-              <p className="truncate text-base font-medium">{displayTitle(r)}</p>
+              <p className="truncate text-base font-semibold">{displayTitle(r)}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <RequestStatusBadge status={r.status} />
-                <span className="text-sm text-muted-foreground">{formatPlainDate(r.created_at)}</span>
+                <span className="font-mono text-xs text-muted-foreground">{formatPlainDate(r.created_at)}</span>
               </div>
             </div>
-            <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+            <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-foreground" />
           </Link>
         </li>
       ))}
@@ -113,11 +113,16 @@ export function LiveRequestList({
   );
 }
 
-const INBOX_GROUPS: { title: string; statuses: RequestStatus[]; emptyText: string }[] = [
-  { title: "New", statuses: ["submitted"], emptyText: "No new requests." },
-  { title: "In review", statuses: ["in_review"], emptyText: "Nothing in review." },
-  { title: "Waiting for client", statuses: ["decided"], emptyText: "No decisions waiting." },
-  { title: "Recently closed", statuses: ["accepted", "withdrawn"], emptyText: "Nothing closed yet." },
+const INBOX_GROUPS: {
+  title: string;
+  statuses: RequestStatus[];
+  emptyText: string;
+  dot: string;
+}[] = [
+  { title: "New", statuses: ["submitted"], emptyText: "No new requests.", dot: "bg-saffron" },
+  { title: "In review", statuses: ["in_review"], emptyText: "Nothing in review.", dot: "bg-tide" },
+  { title: "Waiting for client", statuses: ["decided"], emptyText: "No decisions waiting.", dot: "bg-clay" },
+  { title: "Recently closed", statuses: ["accepted", "withdrawn"], emptyText: "Nothing closed yet.", dot: "bg-moss" },
 ];
 
 /** Team dashboard: every request across projects, grouped by status, kept live. */
@@ -169,32 +174,40 @@ export function TeamRequestInbox({
   });
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {INBOX_GROUPS.map((group) => {
         const items = requests
           .filter((r) => group.statuses.includes(r.status))
           .slice(0, group.title === "Recently closed" ? 8 : 50);
         return (
-          <section key={group.title} className="space-y-2 rounded-xl border bg-card p-4">
-            <h3 className="flex items-center justify-between text-base font-semibold">
-              {group.title}
-              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+          <section
+            key={group.title}
+            className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-secondary/40 p-3"
+          >
+            <h3 className="flex items-center justify-between px-1 pt-1 font-sans text-sm font-semibold">
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className={`size-2 rounded-full ${group.dot}`} />
+                {group.title}
+              </span>
+              <span className="rounded-full bg-card px-2 py-0.5 font-mono text-xs font-medium text-muted-foreground">
                 {items.length}
               </span>
             </h3>
             {items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{group.emptyText}</p>
+              <p className="rounded-xl border border-dashed border-input px-3 py-6 text-center text-sm text-muted-foreground">
+                {group.emptyText}
+              </p>
             ) : (
               <ul className="space-y-2">
                 {items.map((r) => (
                   <li key={r.id}>
                     <Link
                       href={`/dashboard/requests/${r.id}`}
-                      className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 ${
-                        r.status === "submitted" ? "border-amber-300 bg-amber-50/60 font-semibold" : ""
+                      className={`block rounded-xl border bg-card p-3 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-14px_oklch(0.3_0.03_60/0.4)] ${
+                        r.status === "submitted" ? "border-saffron/40 font-semibold" : "border-border/80"
                       }`}
                     >
-                      <p className="truncate text-sm">{displayTitle(r)}</p>
+                      <p className="line-clamp-2 text-sm">{displayTitle(r)}</p>
                       <p className="mt-1 text-xs font-normal text-muted-foreground">
                         {projectNames[r.project_id] ?? "Project"} · {formatPlainDate(r.created_at)}
                       </p>

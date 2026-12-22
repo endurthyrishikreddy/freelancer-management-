@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getCurrentUserAndProfile } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { readFeasibilityDraft } from "@/lib/ai/schemas";
 import { formatDateTime, formatPlainDate } from "@/lib/format";
 import { signedUrlsFor } from "@/lib/storage";
@@ -18,7 +18,7 @@ export default async function TeamRequestReviewPage({
   params: Promise<{ requestId: string }>;
 }) {
   const { requestId } = await params;
-  const { supabase, user } = await getCurrentUserAndProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login");
 
   const [{ data: request }, { data: notes }, { data: attachments }, { data: comments }] =
@@ -70,14 +70,14 @@ export default async function TeamRequestReviewPage({
     : null;
 
   return (
-    <div className="space-y-6">
+    <div className="stagger space-y-6">
       <MarkInReviewOnOpen requestId={request.id} status={request.status} />
       <LiveRequestWatcher requestId={request.id} initialStatus={request.status} audience="team" />
 
       <div className="space-y-2">
         <BackLink href="/dashboard">Back to dashboard</BackLink>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="display-title text-4xl">
             {request.title || "Untitled request"}
           </h1>
           <RequestStatusBadge status={request.status} audience="team" />
@@ -100,7 +100,7 @@ export default async function TeamRequestReviewPage({
         <p className="rounded-lg bg-muted p-4 text-sm">The client cancelled this request.</p>
       ) : null}
       {request.status === "in_review" && request.decision ? (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
+        <p className="rounded-lg border border-saffron/30 bg-saffron-soft p-4 text-sm">
           The client asked to discuss the previous decision. Read the conversation, then publish an
           updated decision.
         </p>

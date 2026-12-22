@@ -1,20 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CalendarDays, Plus, Sparkles } from "lucide-react";
+import { CalendarDays, Plus } from "lucide-react";
 import { LiveRequestList } from "@/components/LiveRequestList";
 import { REQUEST_ROW_COLUMNS } from "@/lib/requests";
 import { ProjectLiveRefresher } from "@/components/ProjectLiveRefresher";
 import { buttonVariants } from "@/components/ui/button";
-import { getCurrentUserAndProfile } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { formatPlainDate } from "@/lib/format";
 import { MilestoneTimeline } from "@/components/MilestoneTimeline";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 export default async function ClientProjectPage({
   params,
@@ -22,7 +15,7 @@ export default async function ClientProjectPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { supabase, user } = await getCurrentUserAndProfile();
+  const { supabase, user } = await getSessionUser();
 
   if (!user) {
     redirect("/login");
@@ -57,90 +50,112 @@ export default async function ClientProjectPage({
   const doneCount = allMilestones.filter((m) => m.status === "done").length;
   const upNextCount = allMilestones.filter((m) => m.status === "todo").length;
 
-  return (
-    <div className="space-y-6">
-      <Link
-        href={`/project/${id}/requests/new`}
-        className={buttonVariants({ className: "min-h-14 w-full gap-2 text-lg" })}
-      >
-        <Plus className="size-5" />
-        Request a change
-      </Link>
+  const totalSteps = allMilestones.length;
+  const progressPercent = totalSteps > 0 ? Math.round((doneCount / totalSteps) * 100) : 0;
 
-      <Card>
-        <CardHeader className="space-y-2">
-          <CardTitle className="text-2xl">{project.name}</CardTitle>
+  return (
+    <div className="stagger space-y-8">
+      <header className="space-y-5">
+        <div className="space-y-3">
+          <p className="eyebrow">Your project</p>
+          <h1 className="display-title text-4xl sm:text-5xl">{project.name}</h1>
           {project.description ? (
-            <CardDescription className="text-base leading-relaxed">
+            <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
               {project.description}
-            </CardDescription>
+            </p>
           ) : null}
-        </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
-          <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-4">
-            <CalendarDays className="h-5 w-5 shrink-0 text-primary" />
+        </div>
+
+        <div className="grid overflow-hidden rounded-2xl border border-border/80 bg-card sm:grid-cols-[1fr_1.4fr]">
+          <div className="flex items-center gap-4 border-b border-border/70 p-5 sm:border-r sm:border-b-0">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-clay-soft text-accent-foreground">
+              <CalendarDays className="size-5" />
+            </span>
             <div>
-              <p className="text-sm text-muted-foreground">Target finish date</p>
-              <p className="text-base font-semibold text-foreground">
+              <p className="eyebrow">Target finish</p>
+              <p className="font-heading text-2xl font-medium">
                 {formatPlainDate(project.target_date)}
               </p>
             </div>
           </div>
-
-          <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-4">
-            <Sparkles className="h-5 w-5 shrink-0 text-primary" />
-            <div>
-              <p className="text-sm text-muted-foreground">Progress summary</p>
-              <p className="text-base font-semibold text-foreground">
-                {doneCount} done · {workingNow.length} working on ·{" "}
-                {upNextCount} up next
+          <div className="space-y-3 p-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="eyebrow">Progress</p>
+              <p className="font-mono text-sm text-muted-foreground">
+                <span className="font-heading text-2xl font-medium text-foreground">
+                  {progressPercent}%
+                </span>{" "}
+                · {doneCount} of {totalSteps} steps
               </p>
             </div>
+            <div
+              className="h-2 w-full overflow-hidden rounded-full bg-secondary"
+              role="progressbar"
+              aria-valuenow={progressPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Project progress"
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-moss to-[color-mix(in_oklch,var(--moss),white_25%)] transition-[width] duration-700"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {workingNow.length} in progress · {upNextCount} up next
+            </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      <Card className="border-blue-200 bg-blue-50/40">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-lg">Working on now</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {workingNow.length > 0 ? (
-            <ul className="space-y-2">
-              {workingNow.map((item) => (
-                <li key={item.id} className="text-base">
-                  <span className="font-semibold text-foreground">
-                    {item.title}
-                  </span>
-                  {item.details ? (
-                    <span className="text-muted-foreground">
-                      {" "}
-                      — {item.details}
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : allMilestones.length > 0 && doneCount === allMilestones.length ? (
-            <p className="text-base text-muted-foreground">
-              All planned steps are finished!
-            </p>
-          ) : (
-            <p className="text-base text-muted-foreground">
-              Your team is getting ready to start the next step.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+        <Link
+          href={`/project/${id}/requests/new`}
+          className={buttonVariants({
+            variant: "clay",
+            size: "lg",
+            className: "group min-h-14 w-full gap-2.5 text-lg",
+          })}
+        >
+          <Plus className="size-5 transition-transform duration-200 group-hover:rotate-90" />
+          Request a change
+        </Link>
+      </header>
+
+      <section className="relative overflow-hidden rounded-2xl border border-tide/20 bg-tide-soft/70 p-5 sm:p-6">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-tide/50" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-tide" />
+          </span>
+          <h2 className="font-heading text-xl font-medium">Working on now</h2>
+        </div>
+        {workingNow.length > 0 ? (
+          <ul className="space-y-2">
+            {workingNow.map((item) => (
+              <li key={item.id} className="text-base">
+                <span className="font-semibold text-foreground">{item.title}</span>
+                {item.details ? (
+                  <span className="text-muted-foreground"> — {item.details}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : allMilestones.length > 0 && doneCount === allMilestones.length ? (
+          <p className="text-base text-muted-foreground">All planned steps are finished!</p>
+        ) : (
+          <p className="text-base text-muted-foreground">
+            Your team is getting ready to start the next step.
+          </p>
+        )}
+      </section>
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold">Your requests</h2>
-          <div className="flex gap-4 text-base">
-            <Link href={`/project/${id}/requests`} className="min-h-11 content-center font-medium text-primary underline-offset-4 hover:underline">
+          <h2 className="font-heading text-2xl font-medium">Your requests</h2>
+          <div className="flex gap-1 text-sm">
+            <Link href={`/project/${id}/requests`} className="min-h-10 content-center rounded-full px-3 font-semibold text-accent-foreground transition-colors hover:bg-accent">
               See all
             </Link>
-            <Link href={`/project/${id}/change-log`} className="min-h-11 content-center font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={`/project/${id}/change-log`} className="min-h-10 content-center rounded-full px-3 font-semibold text-accent-foreground transition-colors hover:bg-accent">
               Change log
             </Link>
           </div>

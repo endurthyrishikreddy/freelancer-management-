@@ -13,7 +13,7 @@ function MilestoneBadge({ status }: { status: Milestone["status"] }) {
     return (
       <Badge
         variant="secondary"
-        className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100"
+        className="bg-moss-soft text-moss hover:bg-moss-soft"
       >
         {label}
       </Badge>
@@ -24,7 +24,7 @@ function MilestoneBadge({ status }: { status: Milestone["status"] }) {
     return (
       <Badge
         variant="secondary"
-        className="bg-blue-100 text-blue-800 hover:bg-blue-100"
+        className="bg-tide-soft text-tide hover:bg-tide-soft"
       >
         {label}
       </Badge>
@@ -37,7 +37,7 @@ function MilestoneBadge({ status }: { status: Milestone["status"] }) {
 function MilestoneIcon({ status }: { status: Milestone["status"] }) {
   if (status === "done") {
     return (
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-moss-soft text-moss">
         <CheckCircle2 className="h-5 w-5" />
       </span>
     );
@@ -45,7 +45,7 @@ function MilestoneIcon({ status }: { status: Milestone["status"] }) {
 
   if (status === "in_progress") {
     return (
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700 ring-4 ring-blue-50">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tide-soft text-tide ring-4 ring-tide-soft">
         <Clock3 className="h-5 w-5" />
       </span>
     );
@@ -67,7 +67,7 @@ export function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
     <Card>
       <CardHeader className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-xl">Project steps</CardTitle>
+          <CardTitle className="text-2xl">Project steps</CardTitle>
           {total > 0 ? (
             <span className="text-sm font-medium text-muted-foreground">
               {doneCount} of {total} finished
@@ -84,7 +84,7 @@ export function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
             aria-label="Project progress"
           >
             <div
-              className="h-full rounded-full bg-emerald-600 transition-all"
+              className="h-full rounded-full bg-moss transition-[width] duration-700"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -92,7 +92,7 @@ export function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
       </CardHeader>
       <CardContent>
         {total === 0 ? (
-          <p className="rounded-lg border border-dashed bg-muted/30 p-6 text-center text-base text-muted-foreground">
+          <p className="rounded-2xl border border-dashed border-input bg-card/60 p-8 text-center text-base text-muted-foreground">
             No steps added yet. Your team will share your project plan here
             soon.
           </p>
@@ -114,7 +114,7 @@ export function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
                   <div
                     className={`flex-1 rounded-xl border p-4 ${
                       isActive
-                        ? "border-blue-200 bg-blue-50/50"
+                        ? "border-tide/30 bg-tide-soft/50"
                         : "border-border bg-card"
                     }`}
                   >

@@ -42,9 +42,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             role="status"
             className={`pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl border px-4 py-3 text-base shadow-lg ${
               t.tone === "success"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                ? "border-moss/30 bg-moss-soft text-moss"
                 : t.tone === "error"
-                  ? "border-red-200 bg-red-50 text-red-900"
+                  ? "border-destructive/30 bg-destructive/8 text-destructive"
                   : "border-border bg-background text-foreground"
             }`}
           >

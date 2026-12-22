@@ -44,10 +44,10 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Always use getUser() to validate the auth token on the server.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() refreshes the session if needed and verifies the JWT signature locally
+  // (asymmetric signing keys), avoiding a round trip to Supabase Auth on every request.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const { pathname } = request.nextUrl;
 

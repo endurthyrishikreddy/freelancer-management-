@@ -37,7 +37,7 @@ export function DecisionCard({
     request.decision === "approved" || request.decision === "approved_with_changes";
 
   return (
-    <Card className={positive ? "border-emerald-200" : "border-amber-200"}>
+    <Card className={positive ? "border-moss/30" : "border-saffron/30"}>
       <CardHeader>
         <p className="text-sm font-medium text-muted-foreground">Your team&apos;s answer</p>
         <CardTitle className="text-xl leading-snug">{DECISION_LABELS[request.decision]}</CardTitle>

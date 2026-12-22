@@ -1,8 +1,8 @@
 import { Suspense, type ReactNode } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUserAndProfile } from "@/lib/auth";
-import { SignOutButton } from "@/components/SignOutButton";
+import { AppHeader } from "@/components/AppHeader";
+import { ShellLoading } from "@/components/PageLoading";
 
 async function ClientAuthGate({ children }: { children: ReactNode }) {
   const { user, profile } = await getCurrentUserAndProfile();
@@ -18,21 +18,9 @@ async function ClientAuthGate({ children }: { children: ReactNode }) {
   const displayName = profile?.full_name || user.email || "Client";
 
   return (
-    <div className="flex min-h-screen flex-col bg-muted/20">
-      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3">
-          <Link href="/" className="text-lg font-semibold tracking-tight">
-            Client Change Hub
-          </Link>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-muted-foreground sm:inline">
-              {displayName}
-            </span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+    <div className="flex min-h-screen flex-col">
+      <AppHeader homeHref="/" displayName={displayName} audience="client" width="narrow" />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         {children}
       </main>
     </div>
@@ -41,15 +29,8 @@ async function ClientAuthGate({ children }: { children: ReactNode }) {
 
 export default function ClientLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center p-6">
-          <p className="text-base text-muted-foreground">Loading your project...</p>
-        </div>
-      }
-    >
+    <Suspense fallback={<ShellLoading width="narrow" />}>
       <ClientAuthGate>{children}</ClientAuthGate>
     </Suspense>
   );
 }
-

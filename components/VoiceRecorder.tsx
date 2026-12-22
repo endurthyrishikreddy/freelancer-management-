@@ -145,13 +145,13 @@ export function VoiceRecorder({
       ) : null}
 
       {state === "recording" ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-red-200 bg-red-50 p-4">
+        <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-destructive/30 bg-destructive/8 p-4">
           <div className="flex items-center gap-3">
             <span className="relative flex h-3 w-3">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-              <span className="relative inline-flex h-3 w-3 rounded-full bg-red-600" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive/60 opacity-75" />
+              <span className="relative inline-flex h-3 w-3 rounded-full bg-destructive" />
             </span>
-            <span className="text-base font-medium text-red-900" aria-live="polite">
+            <span className="text-base font-medium text-destructive" aria-live="polite">
               Recording {formatClock(seconds)} / {formatClock(MAX_SECONDS)}
             </span>
           </div>

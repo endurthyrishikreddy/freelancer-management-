@@ -54,9 +54,14 @@ export function LoginForm() {
       });
 
       if (error) {
+        console.warn("Sign-in link failed:", error.status, error.code, error.message);
         setStatus("idle");
+        const rateLimited =
+          error.status === 429 || error.code?.includes("rate_limit");
         setErrorMessage(
-          "We couldn't send the sign-in link right now. Please check your email and try again.",
+          rateLimited
+            ? "Too many sign-in links were sent recently. Please wait a few minutes, then try again."
+            : "We couldn't send the sign-in link right now. Please check your email and try again.",
         );
         return;
       }
@@ -73,12 +78,12 @@ export function LoginForm() {
 
   if (status === "sent") {
     return (
-      <Card className="w-full max-w-md shadow-sm">
+      <Card className="w-full max-w-md animate-rise">
         <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-moss-soft text-moss">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl">Check your email</CardTitle>
+          <CardTitle className="text-3xl">Check your email</CardTitle>
           <CardDescription className="text-base">
             We sent a sign-in link to{" "}
             <span className="font-medium text-foreground">{email}</span>. Open
@@ -108,9 +113,10 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md shadow-sm">
+    <Card className="w-full max-w-md animate-rise">
       <CardHeader className="space-y-2">
-        <CardTitle className="text-2xl">Sign in to your project</CardTitle>
+        <p className="eyebrow">Welcome back</p>
+        <CardTitle className="text-3xl">Sign in to your project</CardTitle>
         <CardDescription className="text-base">
           Enter your email and we will send you a one-click sign-in link. No
           password needed.
@@ -140,7 +146,7 @@ export function LoginForm() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
+              className="rounded-xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive"
             >
               {errorMessage}
             </div>
@@ -149,9 +155,11 @@ export function LoginForm() {
           <Button
             type="submit"
             disabled={status === "sending"}
-            className="min-h-11 w-full text-base"
+            variant="clay"
+            size="lg"
+            className="w-full"
           >
-            <Mail className="mr-2 h-4 w-4" />
+            <Mail className="h-4 w-4" />
             {status === "sending" ? "Sending link..." : "Send sign-in link"}
           </Button>
         </form>

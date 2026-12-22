@@ -25,14 +25,14 @@ export function SignOutButton() {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="ghost"
       size="sm"
-      className="min-h-11 px-4 text-sm"
+      className="min-h-10 rounded-full px-3 text-sm text-muted-foreground hover:text-foreground"
       disabled={loading}
       onClick={handleSignOut}
     >
-      <LogOut className="mr-2 h-4 w-4" />
-      {loading ? "Signing out..." : "Sign out"}
+      <LogOut className="h-4 w-4" />
+      <span className="hidden sm:inline">{loading ? "Signing out..." : "Sign out"}</span>
     </Button>
   );
 }

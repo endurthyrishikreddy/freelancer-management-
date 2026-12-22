@@ -76,7 +76,7 @@ export function FeasibilityDraftPanel({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
-          <Sparkles className="h-5 w-5 text-violet-600" />
+          <Sparkles className="h-5 w-5 text-clay" />
           Feasibility
         </CardTitle>
         <CardDescription className="flex items-center gap-1.5">
@@ -85,7 +85,7 @@ export function FeasibilityDraftPanel({
       </CardHeader>
       <CardContent className="space-y-4">
         {draft ? (
-          <div className="space-y-3 rounded-lg border border-violet-200 bg-violet-50/40 p-4 text-sm">
+          <div className="space-y-3 rounded-lg border border-clay/30 bg-clay-soft/40 p-4 text-sm">
             <div className="flex flex-wrap gap-x-6 gap-y-1">
               <p>
                 <span className="text-muted-foreground">Effort:</span>{" "}
@@ -168,7 +168,7 @@ export function InternalNoteForm({ requestId, initialNote }: { requestId: string
       <CardContent className="space-y-3">
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} maxLength={10000} />
         {message ? (
-          <p className={`text-sm ${message.ok ? "text-emerald-700" : "text-destructive"}`}>{message.text}</p>
+          <p className={`text-sm ${message.ok ? "text-moss" : "text-destructive"}`}>{message.text}</p>
         ) : null}
         <Button type="button" variant="outline" onClick={save} disabled={pending} className="min-h-10">
           {pending ? "Saving..." : "Save note"}

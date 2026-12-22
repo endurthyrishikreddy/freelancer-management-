@@ -1,14 +1,39 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Enums, Tables } from "@/lib/supabase/types";
 
 export type UserRole = Enums<"user_role">;
 export type Profile = Tables<"profiles">;
+export type SessionUser = { id: string; email: string | null };
 
-export async function getCurrentUserAndProfile() {
+/**
+ * Who is signed in, plus their profile.
+ *
+ * - getClaims() verifies the JWT signature locally against the project's cached
+ *   public key (ES256), instead of a network round trip to Supabase Auth on every call.
+ *   The proxy refreshes the session before this runs. Data access is still enforced by RLS.
+ * - cache() dedupes this per request, so the layout and the page share one lookup.
+ */
+export const getSessionUser = cache(async () => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+
+  if (!claims?.sub) {
+    return { supabase, user: null };
+  }
+
+  const user: SessionUser = {
+    id: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : null,
+  };
+  return { supabase, user };
+});
+
+/** Same as getSessionUser, plus the profile row (role, name). Pages that only need
+ *  the user id should call getSessionUser so they don't wait on the profile query. */
+export const getCurrentUserAndProfile = cache(async () => {
+  const { supabase, user } = await getSessionUser();
 
   if (!user) {
     return { supabase, user: null, profile: null };
@@ -21,7 +46,7 @@ export async function getCurrentUserAndProfile() {
     .maybeSingle();
 
   return { supabase, user, profile };
-}
+});
 
 export async function getHomePathForUser(
   userId: string,
@@ -46,4 +71,3 @@ export async function getHomePathForUser(
 
   return "/project";
 }
-

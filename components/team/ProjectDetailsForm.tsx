@@ -89,7 +89,7 @@ export function ProjectDetailsForm({
           {state.message ? (
             <p
               className={`text-sm ${
-                state.ok ? "text-emerald-700" : "text-destructive"
+                state.ok ? "text-moss" : "text-destructive"
               }`}
             >
               {state.message}

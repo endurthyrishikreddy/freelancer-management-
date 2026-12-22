@@ -176,7 +176,7 @@ export function NewRequestForm({ projectId }: { projectId: string }) {
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-base text-red-900">
+        <p role="alert" className="rounded-lg bg-destructive/8 p-3 text-base text-destructive">
           {error}
         </p>
       ) : null}

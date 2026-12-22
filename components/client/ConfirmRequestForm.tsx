@@ -131,7 +131,7 @@ export function ConfirmRequestForm({
         </div>
 
         {questions.length > 0 ? (
-          <div className="space-y-4 rounded-xl border border-blue-200 bg-blue-50/50 p-4">
+          <div className="space-y-4 rounded-xl border border-tide/30 bg-tide-soft/50 p-4">
             <p className="text-base font-medium">A few quick questions</p>
             {questions.map((question, index) => (
               <div key={question} className="space-y-2">
@@ -156,7 +156,7 @@ export function ConfirmRequestForm({
         ) : null}
 
         {error ? (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-base text-red-900">
+          <p role="alert" className="rounded-lg bg-destructive/8 p-3 text-base text-destructive">
             {error}
           </p>
         ) : null}

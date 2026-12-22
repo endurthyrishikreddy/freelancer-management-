@@ -112,7 +112,7 @@ function MilestoneEditRow({
 
       {state.message ? (
         <p
-          className={`text-sm ${state.ok ? "text-emerald-700" : "text-destructive"
+          className={`text-sm ${state.ok ? "text-moss" : "text-destructive"
             }`}
         >
           {state.message}
@@ -340,7 +340,7 @@ export function MilestoneManager({
 
             {addState.message ? (
               <p
-                className={`text-sm ${addState.ok ? "text-emerald-700" : "text-destructive"
+                className={`text-sm ${addState.ok ? "text-moss" : "text-destructive"
                   }`}
               >
                 {addState.message}

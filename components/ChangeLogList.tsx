@@ -52,7 +52,7 @@ export function ChangeLogList({
                   href={requestHref(entry.request_id)}
                   className="flex gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/40"
                 >
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-moss" />
                   <div className="space-y-1">
                     <p className="text-base font-medium">{entry.summary}</p>
                     <p className="text-sm text-muted-foreground">

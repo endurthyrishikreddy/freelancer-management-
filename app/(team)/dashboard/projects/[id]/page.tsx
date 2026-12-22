@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, ChevronRight } from "lucide-react";
-import { getCurrentUserAndProfile } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { formatPlainDate } from "@/lib/format";
 import { REQUEST_ROW_COLUMNS, requestDisplayTitle } from "@/lib/requests";
 import { ChangeLogList } from "@/components/ChangeLogList";
@@ -17,7 +17,7 @@ export default async function TeamProjectDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { supabase, user } = await getCurrentUserAndProfile();
+  const { supabase, user } = await getSessionUser();
 
   if (!user) {
     redirect("/login");
@@ -59,7 +59,7 @@ export default async function TeamProjectDetailPage({
   const allRequests = requests ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="stagger space-y-6">
       <div className="space-y-2">
         <Link
           href="/dashboard"
@@ -69,7 +69,7 @@ export default async function TeamProjectDetailPage({
           Back to all projects
         </Link>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="display-title text-4xl">
             {project.name}
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -79,7 +79,7 @@ export default async function TeamProjectDetailPage({
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Change requests</h2>
+        <h2 className="font-heading text-2xl font-medium">Change requests</h2>
         {allRequests.length === 0 ? (
           <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
             No requests from the client yet.
@@ -110,7 +110,7 @@ export default async function TeamProjectDetailPage({
       <MilestoneManager projectId={project.id} milestones={allMilestones} />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Change log</h2>
+        <h2 className="font-heading text-2xl font-medium">Change log</h2>
         <ChangeLogList
           entries={changeLog ?? []}
           targetDate={project.target_date}
@@ -119,7 +119,7 @@ export default async function TeamProjectDetailPage({
       </section>
 
       <div className="space-y-2">
-        <h2 className="text-lg font-semibold">Client timeline preview</h2>
+        <h2 className="font-heading text-2xl font-medium">Client timeline preview</h2>
         <MilestoneTimeline milestones={allMilestones} />
       </div>
 
