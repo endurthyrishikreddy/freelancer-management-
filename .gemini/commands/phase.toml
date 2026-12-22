@@ -1,0 +1,6 @@
+description = "Build one phase from docs/BUILD_PLAN.md"
+prompt = """
+Read GEMINI.md and docs/BUILD_PLAN.md. Build ONLY Phase {{args}}.
+Use any matching skills in .gemini/skills. State a plan in 5 lines or fewer, then implement.
+Run lint and typecheck, summarize changes, list what I should test manually, then stop.
+"""

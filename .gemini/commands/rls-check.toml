@@ -1,0 +1,6 @@
+description = "Audit security: RLS, storage policies and key exposure"
+prompt = """
+Audit this project for security. Check: every table has RLS enabled with sensible policies, storage policies on the
+voice-notes bucket, the service role key is never used in client code or NEXT_PUBLIC_ vars, clients cannot read team_notes,
+clients cannot write decision fields. List problems with file paths and propose fixes. Do not change code until I approve.
+"""
