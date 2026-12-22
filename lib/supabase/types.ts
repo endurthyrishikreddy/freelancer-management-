@@ -222,6 +222,134 @@ export type Database = {
           },
         ];
       };
+      meeting_requests: {
+        Row: {
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          change_request_id: string | null;
+          client_note: string | null;
+          confirmed_slot_id: string | null;
+          created_at: string;
+          created_by: string;
+          id: string;
+          meeting_link: string | null;
+          outcome_notes: string | null;
+          project_id: string;
+          respond_by: string | null;
+          status: Database["public"]["Enums"]["meeting_status"];
+          time_preference: string;
+          topic: string;
+          updated_at: string;
+          urgent: boolean;
+        };
+        Insert: {
+          cancel_reason?: string | null;
+          cancelled_by?: string | null;
+          change_request_id?: string | null;
+          client_note?: string | null;
+          confirmed_slot_id?: string | null;
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          meeting_link?: string | null;
+          outcome_notes?: string | null;
+          project_id: string;
+          respond_by?: string | null;
+          status?: Database["public"]["Enums"]["meeting_status"];
+          time_preference?: string;
+          topic: string;
+          updated_at?: string;
+          urgent?: boolean;
+        };
+        Update: {
+          cancel_reason?: string | null;
+          cancelled_by?: string | null;
+          change_request_id?: string | null;
+          client_note?: string | null;
+          confirmed_slot_id?: string | null;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          meeting_link?: string | null;
+          outcome_notes?: string | null;
+          project_id?: string;
+          respond_by?: string | null;
+          status?: Database["public"]["Enums"]["meeting_status"];
+          time_preference?: string;
+          topic?: string;
+          updated_at?: string;
+          urgent?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meeting_requests_cancelled_by_fkey";
+            columns: ["cancelled_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_requests_change_request_id_fkey";
+            columns: ["change_request_id"];
+            isOneToOne: false;
+            referencedRelation: "change_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_requests_confirmed_slot_id_fkey";
+            columns: ["confirmed_slot_id"];
+            isOneToOne: false;
+            referencedRelation: "meeting_slots";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_requests_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_requests_project_id_fkey";
+            columns: ["project_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      meeting_slots: {
+        Row: {
+          created_at: string;
+          duration_minutes: number;
+          id: string;
+          meeting_id: string;
+          start_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          duration_minutes?: number;
+          id?: string;
+          meeting_id: string;
+          start_at: string;
+        };
+        Update: {
+          created_at?: string;
+          duration_minutes?: number;
+          id?: string;
+          meeting_id?: string;
+          start_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meeting_slots_meeting_id_fkey";
+            columns: ["meeting_id"];
+            isOneToOne: false;
+            referencedRelation: "meeting_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       milestones: {
         Row: {
           created_at: string;
@@ -369,6 +497,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      can_access_meeting: {
+        Args: { mid: string };
+        Returns: boolean;
+      };
       can_access_project: {
         Args: { pid: string };
         Returns: boolean;
@@ -376,6 +508,14 @@ export type Database = {
       can_access_request: {
         Args: { rid: string };
         Returns: boolean;
+      };
+      client_meeting_action: {
+        Args: { p_action: string; p_meeting: string; p_note: string };
+        Returns: undefined;
+      };
+      client_pick_meeting_slot: {
+        Args: { p_meeting: string; p_slot: string };
+        Returns: undefined;
       };
       client_respond: {
         Args: { p_action: string; p_request: string };
@@ -396,6 +536,12 @@ export type Database = {
         | "approved_with_changes"
         | "later_phase"
         | "not_feasible";
+      meeting_status:
+        | "requested"
+        | "times_offered"
+        | "confirmed"
+        | "done"
+        | "cancelled";
       milestone_status: "todo" | "in_progress" | "done";
       request_status:
         | "draft"
