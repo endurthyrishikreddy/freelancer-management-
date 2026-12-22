@@ -7,6 +7,8 @@ import { REQUEST_ROW_COLUMNS } from "@/lib/requests";
 import { CreateProjectForm } from "@/components/team/CreateProjectForm";
 import { TeamRequestInbox } from "@/components/LiveRequestList";
 import { buttonVariants } from "@/components/ui/button";
+import { TeamMeetingBoard } from "@/components/meetings/TeamMeetingBoard";
+import { MeetingsLiveRefresher } from "@/components/meetings/MeetingsLiveRefresher";
 import {
   Card,
   CardContent,
@@ -22,7 +24,7 @@ export default async function TeamDashboardPage() {
     redirect("/login");
   }
 
-  const [{ data: projects }, { data: clients }, { data: requests }] = await Promise.all([
+  const [{ data: projects }, { data: clients }, { data: requests }, { data: meetingRows }] = await Promise.all([
     supabase
       .from("projects")
       .select(
@@ -40,7 +42,22 @@ export default async function TeamDashboardPage() {
       .neq("status", "draft")
       .order("created_at", { ascending: false })
       .limit(200),
+    supabase
+      .from("meeting_requests")
+      .select(
+        "id, project_id, topic, status, urgent, respond_by, created_at, slot:meeting_slots!meeting_requests_confirmed_slot_id_fkey(start_at)",
+      )
+      .order("created_at", { ascending: false })
+      .limit(200),
   ]);
+
+  const now = new Date();
+  const meetings = (meetingRows ?? []).map((m) => ({
+    ...m,
+    confirmed_start: m.slot?.start_at ?? null,
+  }));
+  const meetingsNeedingTimes = meetings.filter((m) => m.status === "requested");
+  const urgentWaiting = meetingsNeedingTimes.some((m) => m.urgent);
 
   const projectNames = Object.fromEntries(
     (projects ?? []).map((p) => [p.id, p.name]),
@@ -73,7 +90,11 @@ export default async function TeamDashboardPage() {
           { label: "New requests", value: countBy("submitted"), tone: "text-saffron" },
           { label: "In review", value: countBy("in_review"), tone: "text-tide" },
           { label: "Waiting on client", value: countBy("decided"), tone: "text-clay" },
-          { label: "Active projects", value: projects?.length ?? 0, tone: "text-foreground" },
+          {
+            label: "Meetings needing times",
+            value: meetingsNeedingTimes.length,
+            tone: urgentWaiting ? "text-destructive" : "text-foreground",
+          },
         ].map((stat) => (
           <div key={stat.label} className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
             <dt className="eyebrow">{stat.label}</dt>
@@ -81,6 +102,12 @@ export default async function TeamDashboardPage() {
           </div>
         ))}
       </dl>
+
+      <section className="space-y-4">
+        <h2 className="font-heading text-2xl font-medium">Meetings</h2>
+        <TeamMeetingBoard meetings={meetings} projectNames={projectNames} now={now} />
+        <MeetingsLiveRefresher audience="team" />
+      </section>
 
       <section className="space-y-4">
         <h2 className="font-heading text-2xl font-medium">Change requests</h2>
